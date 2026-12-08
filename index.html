@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0B8F63">
+<title>Money</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money">
+<style>
+:root{
+  --pri:#0B8F63;--pri2:#16B888;--pri-soft:#E3F5EE;--pri-ink:#076B4A;
+  --ink:#0F1E2E;--sub:#627385;--faint:#97A5B3;--line:#E4E9EE;--bg:#F2F4F7;--card:#fff;
+  --pos:#0B8F63;--neg:#DC4545;--neg-soft:#FCEBEB;--amber:#B7791F;--amber-soft:#FFF5E1;
+  --r:18px;--shadow:0 1px 2px rgba(15,30,46,.05),0 4px 16px rgba(15,30,46,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.4}
+body{overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea,select{font:inherit;color:inherit}
+.hide{display:none!important}
+.screen{min-height:100vh;padding-bottom:120px}
+/* bars */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;height:58px;padding:0 8px;background:rgba(242,244,247,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.bar .ttl{flex:1;min-width:0;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ttl small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);flex:none}
+.ib:active{background:rgba(15,30,46,.08)}
+.bar .save{color:var(--pri);font-weight:700;padding:8px 12px;border-radius:12px}
+.bar .save:active{background:var(--pri-soft)}
+.wrap{padding:0 16px}
+/* home */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px}
+.hello{color:var(--sub);font-size:13px}
+.uname{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.hero{margin:6px 16px 4px;border-radius:24px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#0A8A5F 0%,#14B486 100%);box-shadow:0 10px 24px rgba(11,143,99,.28);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero .lbl{font-size:13px;opacity:.9}
+.hero .big{font-size:30px;font-weight:800;letter-spacing:-.5px;margin:2px 0 12px}
+.hero .cols{display:flex;gap:10px}
+.hero .col{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:9px 11px}
+.hero .col small{display:block;font-size:12px;opacity:.9}
+.hero .col b{font-size:16px}
+.sect{display:flex;align-items:center;justify-content:space-between;margin:20px 18px 8px;font-weight:700;font-size:16px}
+.sect span{color:var(--sub);font-weight:500;font-size:13px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.glist{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.gcard{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;width:100%}
+.gcard:active{transform:scale(.99)}
+.gicon{width:48px;height:48px;border-radius:15px;background:var(--pri-soft);display:grid;place-items:center;font-size:24px;flex:none}
+.gmain{flex:1;min-width:0}
+.gname{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsub{font-size:12.5px;color:var(--sub);margin-top:2px}
+.gstat{text-align:right;flex:none;font-size:12px;color:var(--sub)}
+.gstat b{display:block;font-size:14.5px}
+.pos{color:var(--pos)!important}.neg{color:var(--neg)!important}.mut{color:var(--faint)!important}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.av.sm{width:28px;height:28px;font-size:12px}
+/* buttons */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:30;display:flex;align-items:center;gap:8px;height:54px;padding:0 24px;border-radius:27px;background:var(--pri);color:#fff;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgba(11,143,99,.35);white-space:nowrap}
+.fab:active{transform:translateX(-50%) scale(.97)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:14px;font-weight:700;font-size:15.5px}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.pri:active{background:var(--pri-ink)}
+.btn.sec{background:var(--pri-soft);color:var(--pri-ink)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:var(--neg-soft);color:var(--neg)}
+.btn.block{display:flex;width:100%}
+.btn.sm{height:34px;padding:0 12px;border-radius:10px;font-size:13.5px}
+.btn[disabled]{opacity:.55}
+.link{color:var(--pri);font-weight:600;padding:8px 4px}
+/* forms */
+.field{margin:14px 0 0}
+.field>label,.flabel{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 6px 2px}
+.inp{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-size:16px;outline:none;transition:border-color .15s}
+.inp:focus{border-color:var(--pri)}
+textarea.inp{height:76px;padding:12px 14px;resize:none}
+.amountbox{display:flex;align-items:center;gap:6px;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);margin-top:4px}
+.amountbox input{flex:1;min-width:0;border:0;outline:none;font-size:34px;font-weight:800;letter-spacing:-.5px;background:none;padding:0;color:var(--ink)}
+.amountbox .cur{font-size:22px;font-weight:700;color:var(--sub)}
+.k000{height:36px;padding:0 12px;border-radius:10px;background:var(--pri-soft);color:var(--pri-ink);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:19px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--pri);color:#fff;box-shadow:none}
+.chip .e{font-size:16px}
+.seg{display:flex;background:#E7EBEF;border-radius:13px;padding:3px}
+.seg button{flex:1;height:38px;border-radius:10px;font-weight:600;font-size:14px;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);min-height:56px}
+.srow:first-child{border-top:0}
+.chk{width:24px;height:24px;border-radius:8px;border:2px solid #C9D2DB;display:grid;place-items:center;flex:none;color:#fff}
+.chk.on{background:var(--pri);border-color:var(--pri)}
+.srow .nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .nm small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.srow .sv{width:118px;height:40px;border-radius:10px;border:1.5px solid var(--line);padding:0 10px;text-align:right;font-weight:700;outline:none}
+.srow .sv:focus{border-color:var(--pri)}
+.srow .wt{display:flex;align-items:center;gap:4px}
+.srow .wt button{width:32px;height:32px;border-radius:9px;background:var(--pri-soft);color:var(--pri-ink);font-weight:800;font-size:18px}
+.srow .wt span{min-width:26px;text-align:center;font-weight:700}
+.srow .calc{min-width:86px;text-align:right;font-weight:700;font-size:14px;color:var(--sub)}
+.srow.off .nm,.srow.off .calc{opacity:.45}
+.msg{margin:10px 2px 0;font-size:13.5px;font-weight:600}
+.msg.ok{color:var(--pos)}.msg.bad{color:var(--neg)}
+.err{color:var(--neg);font-size:13.5px;font-weight:600;min-height:18px;margin-top:10px}
+/* tabs */
+.tabs{display:flex;gap:6px;margin:14px 16px 6px;background:#E7EBEF;border-radius:14px;padding:4px}
+.tabs button{flex:1;height:38px;border-radius:11px;font-weight:700;font-size:14px;color:var(--sub)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ghero{margin:4px 16px 0;padding:16px;border-radius:20px}
+.ghero .lbl{font-size:13px;color:var(--sub)}
+.ghero .big{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.ghero .me{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.dlabel{margin:16px 20px 6px;font-size:12.5px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.3px}
+.elist{margin:0 16px;padding:2px 0}
+.erow{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left;border-top:1px solid var(--line)}
+.erow:first-child{border-top:0}
+.erow:active{background:#F7F9FA}
+.eicon{width:42px;height:42px;border-radius:13px;background:var(--bg);display:grid;place-items:center;font-size:21px;flex:none}
+.eicon.pay{background:var(--pri-soft)}
+.emain{flex:1;min-width:0}
+.etitle{font-weight:650;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esub{font-size:12.5px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eamt{text-align:right;flex:none}
+.eamt b{display:block;font-size:15px}
+.eamt small{font-size:12px;font-weight:600}
+.brow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.brow:first-child{border-top:0}
+.brow .nm{flex:1;min-width:0;font-weight:600}
+.brow .nm small{display:block;color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .val{text-align:right;font-weight:800}
+.brow .val small{display:block;font-weight:600;font-size:11.5px}
+.trow{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow .who{flex:1;min-width:0;font-size:14px}
+.trow .who b{font-weight:700}
+.trow .amt{font-weight:800;margin-right:4px;white-space:nowrap}
+.arrow{color:var(--faint);margin:0 2px}
+.empty{text-align:center;padding:42px 28px;color:var(--sub)}
+.empty .big{font-size:52px;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.note{margin:14px 16px 0;padding:12px 14px;border-radius:14px;background:var(--amber-soft);color:#7A5512;font-size:13.5px}
+.catbar{padding:10px 14px;border-top:1px solid var(--line)}
+.catbar:first-child{border-top:0}
+.catbar .t{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.catbar .b{height:8px;border-radius:4px;background:var(--bg);margin-top:7px;overflow:hidden}
+.catbar .b i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#0B8F63,#20C997)}
+/* detail */
+.dhead{text-align:center;padding:10px 20px 18px}
+.dhead .eicon{width:64px;height:64px;font-size:32px;border-radius:20px;margin:0 auto 10px;background:#fff;box-shadow:var(--shadow)}
+.dhead .t{font-size:18px;font-weight:700}
+.dhead .a{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.dhead .s{color:var(--sub);font-size:13.5px;margin-top:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);font-size:14.5px}
+.kv:first-child{border-top:0}
+.kv span{color:var(--sub)}
+.kv b{text-align:right;font-weight:600}
+.meta{color:var(--faint);font-size:12.5px;text-align:center;margin:14px 20px 0}
+.row2{display:flex;gap:10px;margin:16px 16px 0}
+.row2 .btn{flex:1}
+/* members */
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .nm{flex:1;min-width:0;font-weight:600}
+.mrow .nm small{display:block;color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;margin-left:4px;vertical-align:1px}
+.tag.ok{background:var(--pri-soft);color:var(--pri-ink)}
+.tag.wait{background:var(--amber-soft);color:var(--amber)}
+.tag.gray{background:var(--bg);color:var(--sub)}
+.addm{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:#FAFBFC}
+/* auth */
+.auth{min-height:100vh;padding:0 0 30px;background:linear-gradient(180deg,#0A8A5F 0,#13B486 260px,var(--bg) 260px)}
+.brand{text-align:center;color:#fff;padding:46px 20px 26px}
+.logo{width:76px;height:76px;border-radius:24px;margin:0 auto 12px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.15)}
+.brand h1{margin:0;font-size:30px;letter-spacing:-.5px}
+.brand p{margin:4px 0 0;opacity:.92}
+.authcard{margin:0 16px;padding:18px}
+.center{text-align:center}
+.verify .bigicon{font-size:54px;text-align:center;margin:6px 0}
+.verify p{color:var(--sub);text-align:center;margin:6px 0 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+/* overlays */
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:90;background:#1D2B39;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:88vw;text-align:center;transition:all .2s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#dialog{position:fixed;inset:0;z-index:80;background:rgba(15,30,46,.45);display:none;align-items:flex-end;justify-content:center}
+#dialog.show{display:flex}
+.dlg{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px 18px;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.dlg h3{margin:0 0 6px;font-size:18px}
+.dlg p{margin:0 0 14px;color:var(--sub);white-space:pre-line}
+.dlg .row2{margin:16px 0 0}
+#offline{position:fixed;top:0;left:0;right:0;z-index:70;background:#3B4754;color:#fff;font-size:12.5px;text-align:center;padding:5px;display:none}
+#offline.show{display:block}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--pri-soft);border-top-color:var(--pri);animation:sp 0.8s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.small{font-size:12.5px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="offline">Đang offline — thay đổi sẽ tự đồng bộ khi có mạng</div>
+<div id="app"></div>
+<div id="dialog"></div>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script>
+'use strict';
+/* ================== constants & helpers ================== */
+const APP_VERSION = '1.0';
+const CATS = [
+  {id:'food',e:'🍜',n:'Ăn uống'},{id:'drink',e:'🧋',n:'Đồ uống'},{id:'shop',e:'🛒',n:'Mua sắm'},
+  {id:'move',e:'🚕',n:'Đi lại'},{id:'stay',e:'🏨',n:'Chỗ ở'},{id:'fun',e:'🎉',n:'Vui chơi'},
+  {id:'bill',e:'🧾',n:'Hoá đơn'},{id:'other',e:'📦',n:'Khác'}];
+const CAT = Object.fromEntries(CATS.map(c=>[c.id,c]));
+const GICONS = ['🍜','✈️','🏖️','🏠','🎉','🍻','☕','⚽','🛒','🎓','💼','❤️'];
+const COLORS = ['#0B8F63','#3B82F6','#F59E0B','#EF4444','#8B5CF6','#EC4899','#14B8A6','#F97316','#6366F1','#84CC16'];
+const ICON = {
+  back:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  more:'<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>',
+  plus:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  check:'<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  share:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+};
+const LOGO = '<svg width="58" height="58" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0B8F63"/><path d="M24 4a20 20 0 0 1 20 20H24z" fill="#16B888"/><text x="24" y="32" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Arial,sans-serif">₫</text></svg>';
+
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dots = n=>Math.abs(Math.round(n||0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fmt = n=>(Math.round(n||0)<0?'-':'')+dots(n)+'đ';
+const fmtSigned = n=>(n>0?'+':n<0?'-':'')+dots(n)+'đ';
+const parseMoney = s=>{const d=String(s||'').replace(/[^\d]/g,'').slice(0,13);return d?parseInt(d,10):0};
+const rid = ()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const pad = n=>String(n).padStart(2,'0');
+const dstr = d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = ()=>dstr(new Date());
+const isEmail = s=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+function initial(name){const w=String(name||'?').trim().split(/\s+/);return (w[w.length-1]||'?').charAt(0).toUpperCase()}
+function avatar(m,cls='av',style=''){const key=(m&&(m.email||m.id||m.name))||'?';return `<div class="${cls}" style="background:${COLORS[hashStr(key)%COLORS.length]};${style}">${esc(initial(m&&m.name))}</div>`}
+function dateLabel(ds){
+  if(!ds) return '';
+  if(ds===today()) return 'Hôm nay';
+  const y=new Date();y.setDate(y.getDate()-1);
+  if(ds===dstr(y)) return 'Hôm qua';
+  const [Y,M,D]=ds.split('-');const wd=['CN','T2','T3','T4','T5','T6','T7'][new Date(+Y,+M-1,+D).getDay()];
+  return `${wd}, ${D}/${M}/${Y}`;
+}
+function timeStr(ms){const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()}
+
+/* ================== state ================== */
+const S = {
+  configured:false, authReady:false, user:null,
+  groups:[], groupsReady:false, groupsErr:null, retriedPerm:false,
+  exp:{}, expReady:{}, unsubExp:{}, unsubGroups:null,
+  tab:{}, route:{name:'home'}, authTab:'login', authEmail:'', busy:false,
+  lastRenderKey:'', formLoading:false, draft:null,
+};
+
+/* ================== money logic ================== */
+function computeShares(amount, mode, ids, values){
+  const out={};
+  if(!ids.length||amount<=0) return out;
+  if(mode==='exact'){ ids.forEach(id=>out[id]=Math.max(0,Math.round(values[id]||0))); return out; }
+  let w = ids.map(id=> mode==='weight' ? Math.max(0,Number(values[id]||0)) : 1);
+  const W = w.reduce((a,b)=>a+b,0);
+  if(W<=0) return out;
+  const raw = ids.map((id,i)=>amount*w[i]/W);
+  const base = raw.map(Math.floor);
+  let rem = amount - base.reduce((a,b)=>a+b,0);
+  const order = raw.map((r,i)=>[r-base[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+  for(let k=0;k<order.length && rem>0;k++){ if(w[order[k][1]]>0){ base[order[k][1]]++; rem--; } }
+  ids.forEach((id,i)=>{ if(w[i]>0) out[id]=base[i]; });
+  return out;
+}
+function groupStats(g){
+  const ex=S.exp[g.id]||[]; const net={}; (g.members||[]).forEach(m=>net[m.id]=0);
+  let total=0,count=0; const byCat={};
+  for(const e of ex){
+    net[e.paidBy]=(net[e.paidBy]||0)+e.amount;
+    for(const id in (e.shares||{})) net[id]=(net[id]||0)-e.shares[id];
+    if(e.kind!=='payment'){ total+=e.amount; count++; byCat[e.category||'other']=(byCat[e.category||'other']||0)+e.amount; }
+  }
+  return {net,total,count,byCat};
+}
+function settle(net){
+  const cr=[],db=[];
+  for(const id in net){ const v=Math.round(net[id]); if(v>0) cr.push({id,v}); else if(v<0) db.push({id,v:-v}); }
+  cr.sort((a,b)=>b.v-a.v); db.sort((a,b)=>b.v-a.v);
+  const out=[]; let i=0,j=0;
+  while(i<db.length&&j<cr.length){
+    const x=Math.min(db[i].v,cr[j].v);
+    if(x>0) out.push({from:db[i].id,to:cr[j].id,amount:x});
+    db[i].v-=x; cr[j].v-=x; if(db[i].v===0)i++; if(cr[j].v===0)j++;
+  }
+  return out;
+}
+const getGroup = gid=>S.groups.find(g=>g.id===gid);
+const meIn = g=>(g.members||[]).find(m=>m.email&&m.email===S.user.email);
+const mem = (g,id)=>(g.members||[]).find(m=>m.id===id);
+const isActive = (g,m)=>!m.left;
+function mname(g,id,you=true){
+  const m=mem(g,id); if(!m) return 'Thành viên cũ';
+  const me=meIn(g); return m.name+(you&&me&&me.id===id?' (bạn)':'');
+}
+function sortedExp(gid){
+  return (S.exp[gid]||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+}
+
+/* ================== UI utils ================== */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+let dlgResolve=null;
+function closeDialog(val){const d=$('#dialog');d.classList.remove('show');d.innerHTML='';if(dlgResolve){const r=dlgResolve;dlgResolve=null;r(val)}}
+function confirmBox({title,text='',ok='Đồng ý',danger=false}){
+  return new Promise(res=>{ if(dlgResolve) closeDialog(false); dlgResolve=res;
+    const d=$('#dialog'); d.innerHTML=`<div class="dlg"><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}<div class="row2"><button class="btn ghost" data-act="dlgNo">Huỷ</button><button class="btn ${danger?'danger':'pri'}" data-act="dlgYes">${esc(ok)}</button></div></div>`;
+    d.classList.add('show'); });
+}
+function promptBox({title,value='',placeholder='',ok='Lưu'}){
+  return new Promise(res=>{ if(dlgResolve) closeDialog(null); dlgResolve=res;
+    const d=$('#dialog'); d.innerHTML=`<div class="dlg"><h3>${esc(title)}</h3><input class="inp" id="dlgIn" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="40"><div class="row2"><button class="btn ghost" data-act="dlgNo">Huỷ</button><button class="btn pri" data-act="dlgOk">${esc(ok)}</button></div></div>`;
+    d.classList.add('show'); setTimeout(()=>{const i=$('#dlgIn');i&&i.focus()},60); });
+}
+function go(h){ if(location.hash===h) render(true); else location.hash=h; }
+function back(){ if(history.length>1) history.back(); else location.replace('#/'); }
+function shareText(text){
+  try{ if(window.AndroidBridge&&AndroidBridge.share){ AndroidBridge.share(text); return; } }catch(e){}
+  if(navigator.share){ navigator.share({text}).catch(()=>{}); return; }
+  copyText(text);
+}
+function copyText(text){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy');toast('Đã sao chép')}catch(e){toast('Không sao chép được')} ta.remove();
+}
+function errMsg(e){
+  const c=(e&&e.code)||'';
+  const m={
+    'auth/email-already-in-use':'Gmail này đã được đăng ký. Hãy đăng nhập.',
+    'auth/invalid-email':'Địa chỉ Gmail không hợp lệ.',
+    'auth/invalid-credential':'Sai Gmail hoặc mật khẩu.',
+    'auth/wrong-password':'Sai Gmail hoặc mật khẩu.',
+    'auth/user-not-found':'Chưa có tài khoản với Gmail này.',
+    'auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.',
+    'auth/too-many-requests':'Thử quá nhiều lần. Đợi một lúc rồi thử lại.',
+    'auth/network-request-failed':'Không có mạng. Kiểm tra kết nối rồi thử lại.',
+    'auth/missing-password':'Hãy nhập mật khẩu.',
+    'permission-denied':'Bạn không có quyền với dữ liệu này.',
+    'unavailable':'Không kết nối được máy chủ.',
+  };
+  return m[c]||('Có lỗi: '+(e&&e.message?e.message:c||'không rõ'));
+}
+
+/* ================== data wiring ================== */
+function startData(){
+  stopData();
+  S.groupsReady=false; S.groupsErr=null;
+  Backend.saveProfile(S.user).catch(()=>{});
+  S.unsubGroups = Backend.watchGroups(S.user.email, groups=>{
+    S.groups=groups.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)); S.groupsReady=true; S.groupsErr=null;
+    syncExpWatchers(); refresh();
+  }, async err=>{
+    if(err&&err.code==='permission-denied'&&!S.retriedPerm){ S.retriedPerm=true; try{ S.user=await Backend.reloadUser(); }catch(e){} startData(); return; }
+    S.groupsErr=err; S.groupsReady=true; refresh();
+  });
+}
+function stopData(){
+  if(S.unsubGroups){S.unsubGroups();S.unsubGroups=null}
+  for(const id in S.unsubExp){S.unsubExp[id]()} S.unsubExp={}; S.exp={}; S.expReady={}; S.groups=[];
+}
+function syncExpWatchers(){
+  const ids=new Set(S.groups.map(g=>g.id));
+  for(const id in S.unsubExp){ if(!ids.has(id)){ S.unsubExp[id](); delete S.unsubExp[id]; delete S.exp[id]; delete S.expReady[id]; } }
+  ids.forEach(id=>{ if(!S.unsubExp[id]){
+    S.unsubExp[id]=Backend.watchExpenses(id, list=>{ S.exp[id]=list; S.expReady[id]=true; refresh(); }, err=>{ S.expReady[id]=true; refresh(); });
+  }});
+}
+/* re-render only live views; forms are left alone so typing isn't lost */
+const LIVE = {home:1, group:1, expense:1};
+function refresh(){ if(LIVE[S.route.name]||S.formLoading||!S.user||!S.user.verified) render(false); }
+
+/* ================== router ================== */
+function parseRoute(){
+  const h=location.hash.replace(/^#\/?/,''); const [path,qs]=h.split('?');
+  const p=path.split('/').filter(Boolean); const q={}; new URLSearchParams(qs||'').forEach((v,k)=>q[k]=v);
+  if(!p.length) return {name:'home'};
+  if(p[0]==='new') return {name:'newGroup'};
+  if(p[0]==='account') return {name:'account'};
+  if(p[0]==='g'&&p[1]){
+    const gid=p[1];
+    if(!p[2]) return {name:'group',gid};
+    if(p[2]==='add') return {name:'expenseForm',gid,q};
+    if(p[2]==='pay') return {name:'payForm',gid,q};
+    if(p[2]==='settings') return {name:'settings',gid};
+    if(p[2]==='e'&&p[3]) return p[4]==='edit'?{name:'expenseForm',gid,eid:p[3],q}:{name:'expense',gid,eid:p[3]};
+  }
+  return {name:'home'};
+}
+window.addEventListener('hashchange',()=>{ if(dlgResolve) closeDialog(false); S.route=parseRoute(); render(true); });
+
+/* ================== render ================== */
+function render(full){
+  const app=$('#app'); let html; let isForm=false;
+  const wasLoading=S.formLoading; S.formLoading=false;
+  if(!S.configured) html=vSetup();
+  else if(!S.authReady) html='<div class="spin" style="margin-top:45vh"></div>';
+  else if(!S.user) html=vAuth();
+  else if(!S.user.verified) html=vVerify();
+  else {
+    const r=S.route;
+    const views={home:vHome,group:vGroup,expense:vExpense,newGroup:vNewGroup,expenseForm:vExpenseForm,payForm:vPayForm,settings:vSettings,account:vAccount};
+    isForm=!LIVE[r.name];
+    if(isForm && !full && !wasLoading && S.renderedKey===location.hash+'|form') return;
+    html=(views[r.name]||vHome)(r);
+  }
+  const key=location.hash+(isForm?'|form':'|live');
+  const keepScroll = !full && S.renderedKey===key;
+  const y=window.scrollY;
+  app.innerHTML=html;
+  S.renderedKey=key;
+  if(keepScroll) window.scrollTo(0,y); else if(full) window.scrollTo(0,0);
+  if(isForm && !S.formLoading && S.afterForm){ const f=S.afterForm; S.afterForm=null; f(); }
+}
+const loadingView = title=>{ S.formLoading=true; return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.back}</button><div class="ttl">${esc(title||'')}</div></div><div class="spin"></div></div>`; };
+function missingGroup(){
+  if(!S.groupsReady) return loadingView('');
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="home">${ICON.back}</button><div class="ttl"></div></div><div class="empty"><div class="big">🫥</div><b>Không tìm thấy nhóm</b>Nhóm đã bị xoá hoặc bạn không còn là thành viên.</div></div>`;
+}
+
+/* ---------- setup (no Firebase config yet) ---------- */
+function vSetup(){
+  return `<div class="auth"><div class="brand"><div class="logo">${LOGO}</div><h1>Money</h1><p>Chưa kết nối máy chủ</p></div>
+  <div class="card authcard"><p class="small" style="margin-top:0">Dán đoạn <b>firebaseConfig</b> (lấy trong Firebase → Project settings → Your apps) vào ô dưới.</p>
+  <textarea class="inp" id="cfgIn" style="height:150px;font-size:13px;font-family:monospace" placeholder='{ apiKey: "...", authDomain: "...", projectId: "...", ... }'></textarea>
+  <div class="err" id="cfgErr"></div><button class="btn pri block" data-act="saveCfg">Lưu và kết nối</button></div></div>`;
+}
+
+/* ---------- auth ---------- */
+function vAuth(){
+  const reg=S.authTab==='register';
+  return `<div class="auth"><div class="brand"><div class="logo">${LOGO}</div><h1>Money</h1><p>Chia tiền nhóm rõ ràng, không lo quên</p></div>
+  <div class="card authcard">
+    <div class="seg"><button data-act="authTab" data-v="login" class="${reg?'':'on'}">Đăng nhập</button><button data-act="authTab" data-v="register" class="${reg?'on':''}">Đăng ký</button></div>
+    ${reg?`<div class="field"><label>Tên của bạn</label><input class="inp" id="aName" maxlength="30" placeholder="VD: Minh" autocomplete="name"></div>`:''}
+    <div class="field"><label>Gmail</label><input class="inp" id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="ten@gmail.com" value="${esc(S.authEmail)}"></div>
+    <div class="field"><label>Mật khẩu</label><input class="inp" id="aPass" type="password" placeholder="${reg?'Ít nhất 6 ký tự':'Mật khẩu'}" autocomplete="${reg?'new-password':'current-password'}"></div>
+    ${reg?`<div class="field"><label>Nhập lại mật khẩu</label><input class="inp" id="aPass2" type="password" autocomplete="new-password"></div>`:''}
+    <div class="err" id="aErr"></div>
+    <button class="btn pri block" data-act="doAuth" ${S.busy?'disabled':''}>${S.busy?'Đang xử lý…':(reg?'Tạo tài khoản':'Đăng nhập')}</button>
+    ${reg?`<p class="small center" style="margin:12px 0 0">Mật khẩu này chỉ dùng cho app Money, không phải mật khẩu Gmail của bạn.</p>`:`<div class="center" style="margin-top:6px"><button class="link" data-act="forgot">Quên mật khẩu?</button></div>`}
+  </div>${installCard()}</div>`;
+}
+function vVerify(){
+  return `<div class="auth"><div class="brand"><div class="logo">${LOGO}</div><h1>Xác minh Gmail</h1><p>${esc(S.user.email)}</p></div>
+  <div class="card authcard verify"><div class="bigicon">📩</div>
+  <p>Money đã gửi một email xác minh tới Gmail của bạn. Mở email đó, bấm vào đường link, rồi quay lại đây bấm <b>“Tôi đã xác minh”</b>.<br><br>Không thấy email? Xem thêm mục <b>Thư rác / Spam</b>.</p>
+  <div class="stack"><button class="btn pri block" data-act="verifyCheck">Tôi đã xác minh</button>
+  <button class="btn sec block" data-act="openGmail">Mở Gmail</button>
+  <button class="btn ghost block" data-act="resend">Gửi lại email</button>
+  <button class="link" data-act="logout">Đăng xuất</button></div></div></div>`;
+}
+
+/* ---------- home ---------- */
+function vHome(){
+  const u=S.user; let recv=0,pay=0;
+  const cards=S.groups.map(g=>{
+    const st=groupStats(g); const me=meIn(g); const mine=me?Math.round(st.net[me.id]||0):0;
+    if(mine>0) recv+=mine; else pay-=mine;
+    const ready=S.expReady[g.id];
+    const status=!ready?'<span class="mut">…</span>':mine>0?`<span>Được nhận</span><b class="pos">${fmt(mine)}</b>`:mine<0?`<span>Cần trả</span><b class="neg">${fmt(-mine)}</b>`:`<b class="mut" style="font-size:13px">Đã cân bằng</b>`;
+    const n=(g.members||[]).filter(m=>!m.left).length;
+    return `<button class="card gcard" data-go="#/g/${g.id}"><div class="gicon">${esc(g.icon||'💰')}</div><div class="gmain"><div class="gname">${esc(g.name)}</div><div class="gsub">${n} thành viên${st.count?` · ${st.count} khoản · ${fmt(st.total)}`:''}</div></div><div class="gstat">${status}</div></button>`;
+  }).join('');
+  const body = !S.groupsReady ? '<div class="spin"></div>'
+    : S.groupsErr ? `<div class="empty"><div class="big">⚠️</div><b>Không tải được dữ liệu</b>${esc(errMsg(S.groupsErr))}<div style="margin-top:14px"><button class="btn sec" data-act="retry">Thử lại</button></div></div>`
+    : S.groups.length ? `<div class="glist">${cards}</div>`
+    : `<div class="empty"><div class="big">💸</div><b>Chưa có nhóm nào</b>Tạo nhóm cho chuyến đi, bữa nhậu, phòng trọ… rồi thêm bạn bè bằng Gmail. Ai trả gì, ai nợ ai — Money tính hết.</div>`;
+  return `<div class="screen">
+  <div class="top"><div><div class="hello">Xin chào 👋</div><div class="uname">${esc(u.name)}</div></div><button data-go="#/account">${avatar({name:u.name,email:u.email},'avatar')}</button></div>
+  <div class="hero"><div class="lbl">Tổng hợp tất cả các nhóm</div><div class="big">${recv-pay>0?'+':recv-pay<0?'-':''}${dots(recv-pay)}đ</div>
+  <div class="cols"><div class="col"><small>Bạn được nhận</small><b>${fmt(recv)}</b></div><div class="col"><small>Bạn cần trả</small><b>${fmt(pay)}</b></div></div></div>
+  ${installCard()}
+  <div class="sect">Nhóm của bạn <span>${S.groups.length||''}</span></div>${body}
+  <button class="fab" data-go="#/new">${ICON.plus} Tạo nhóm</button></div>`;
+}
+
+/* ---------- group ---------- */
+function vGroup(r){
+  const g=getGroup(r.gid); if(!g) return missingGroup();
+  const tab=S.tab[g.id]||'list'; const st=groupStats(g); const me=meIn(g); const mine=me?Math.round(st.net[me.id]||0):0;
+  const n=(g.members||[]).filter(m=>!m.left).length;
+  let content='';
+  if(!S.expReady[g.id]) content='<div class="spin"></div>';
+  else if(tab==='list') content=tabList(g,me);
+  else if(tab==='bal') content=tabBalance(g,st,me);
+  else content=tabStats(g,st);
+  return `<div class="screen">
+  <div class="bar"><button class="ib" data-act="back">${ICON.back}</button><div class="ttl">${esc(g.icon||'💰')} ${esc(g.name)}<small>${n} thành viên</small></div><button class="ib" data-act="shareSummary" data-gid="${g.id}">${ICON.share}</button><button class="ib" data-go="#/g/${g.id}/settings">${ICON.more}</button></div>
+  <div class="card ghero"><div class="lbl">Tổng chi của nhóm</div><div class="big">${fmt(st.total)}</div>
+  <div class="me"><span>${me?'Bạn':'—'}</span>${mine>0?`<span class="pos">Được nhận ${fmt(mine)}</span>`:mine<0?`<span class="neg">Cần trả ${fmt(-mine)}</span>`:'<span class="mut">Đã cân bằng</span>'}</div></div>
+  <div class="tabs"><button data-act="tab" data-v="list" class="${tab==='list'?'on':''}">Khoản chi</button><button data-act="tab" data-v="bal" class="${tab==='bal'?'on':''}">Ai nợ ai</button><button data-act="tab" data-v="stat" class="${tab==='stat'?'on':''}">Thống kê</button></div>
+  ${content}
+  <button class="fab" data-go="#/g/${g.id}/add">${ICON.plus} Thêm khoản chi</button></div>`;
+}
+function tabList(g,me){
+  const ex=sortedExp(g.id);
+  if(!ex.length) return `<div class="empty"><div class="big">🧾</div><b>Chưa có khoản chi</b>Bấm “Thêm khoản chi” mỗi khi ai đó trả tiền cho cả nhóm.</div>`;
+  let out='',cur=null,buf='';
+  const flush=()=>{ if(cur!==null) out+=`<div class="dlabel">${esc(dateLabel(cur))}</div><div class="card elist">${buf}</div>`; buf=''; };
+  for(const e of ex){
+    if(e.date!==cur){ flush(); cur=e.date; }
+    buf+=expRow(g,e,me);
+  }
+  flush(); return out;
+}
+function expRow(g,e,me){
+  const myId=me&&me.id;
+  if(e.kind==='payment'){
+    const to=Object.keys(e.shares||{})[0];
+    let sub=''; if(myId===e.paidBy) sub='<small class="neg">Bạn đã trả</small>'; else if(myId===to) sub='<small class="pos">Bạn đã nhận</small>';
+    return `<button class="erow" data-go="#/g/${g.id}/e/${e.id}"><div class="eicon pay">💸</div><div class="emain"><div class="etitle">${esc(mname(g,e.paidBy,false))} → ${esc(mname(g,to,false))}</div><div class="esub">Thanh toán${e.note?' · '+esc(e.note):''}</div></div><div class="eamt"><b>${fmt(e.amount)}</b>${sub}</div></button>`;
+  }
+  const c=CAT[e.category]||CAT.other; const cnt=Object.keys(e.shares||{}).length;
+  let sub='';
+  if(myId){ const imp=(e.paidBy===myId?e.amount:0)-((e.shares||{})[myId]||0);
+    if(imp>0) sub=`<small class="pos">Bạn cho mượn ${fmt(imp)}</small>`; else if(imp<0) sub=`<small class="neg">Bạn nợ ${fmt(-imp)}</small>`; else if(!(myId in (e.shares||{}))) sub='<small class="mut">Không gồm bạn</small>'; }
+  return `<button class="erow" data-go="#/g/${g.id}/e/${e.id}"><div class="eicon">${c.e}</div><div class="emain"><div class="etitle">${esc(e.title)}</div><div class="esub">${esc(mname(g,e.paidBy,false))} trả · chia ${cnt} người</div></div><div class="eamt"><b>${fmt(e.amount)}</b>${sub}</div></button>`;
+}
+function tabBalance(g,st,me){
+  const ids=Object.keys(st.net).filter(id=>mem(g,id)&&(!mem(g,id).left||Math.round(st.net[id])!==0));
+  ids.sort((a,b)=>st.net[b]-st.net[a]);
+  const rows=ids.map(id=>{ const m=mem(g,id); const v=Math.round(st.net[id]);
+    return `<div class="brow">${avatar(m)}<div class="nm">${esc(mname(g,id))}<small>${m.email?esc(m.email):'Không dùng app'}</small></div><div class="val ${v>0?'pos':v<0?'neg':'mut'}">${v===0?'0đ':fmtSigned(v)}<small>${v>0?'được nhận':v<0?'cần trả':'xong'}</small></div></div>`; }).join('');
+  const tr=settle(st.net);
+  const trows=tr.map(t=>`<div class="trow">${avatar(mem(g,t.from),'av sm')}<div class="who"><b>${esc(mname(g,t.from))}</b> <span class="arrow">trả</span> <b>${esc(mname(g,t.to))}</b></div><div class="amt">${fmt(t.amount)}</div><button class="btn sec sm" data-go="#/g/${g.id}/pay?from=${t.from}&to=${t.to}&amt=${t.amount}">Đã trả</button></div>`).join('');
+  return `<div class="sect" style="margin-top:12px">Số dư từng người</div><div class="card" style="margin:0 16px">${rows||'<div class="empty">Chưa có thành viên</div>'}</div>
+  <div class="sect">Cách trả gọn nhất <span>${tr.length?tr.length+' lần chuyển':''}</span></div>
+  ${tr.length?`<div class="card" style="margin:0 16px">${trows}</div><p class="small" style="margin:8px 20px">Khi ai đó đã chuyển tiền, bấm <b>Đã trả</b> để ghi lại. Số dư sẽ tự cập nhật cho cả nhóm.</p>`:`<div class="card empty" style="margin:0 16px;padding:24px"><div class="big" style="font-size:40px">🎉</div><b>Mọi người đã hết nợ nhau</b></div>`}
+  <div style="margin:14px 16px 0"><button class="btn ghost block" data-act="shareSummary" data-gid="${g.id}">${ICON.share} Gửi tổng kết vào Zalo / Messenger</button></div>
+  <div style="margin:10px 16px 0"><button class="btn ghost block" data-go="#/g/${g.id}/pay">💸 Ghi một lần trả tiền khác</button></div>`;
+}
+function tabStats(g,st){
+  if(!st.count) return `<div class="empty"><div class="big">📊</div><b>Chưa có số liệu</b>Thêm vài khoản chi để xem thống kê.</div>`;
+  const cats=Object.entries(st.byCat).sort((a,b)=>b[1]-a[1]);
+  const max=cats[0][1];
+  const cb=cats.map(([id,v])=>{const c=CAT[id]||CAT.other;return `<div class="catbar"><div class="t"><span>${c.e} ${esc(c.n)}</span><span>${fmt(v)} <span class="small">${Math.round(v*100/st.total)}%</span></span></div><div class="b"><i style="width:${Math.max(3,v*100/max)}%"></i></div></div>`}).join('');
+  // per person: paid & consumed
+  const paid={},used={};
+  for(const e of (S.exp[g.id]||[])){ if(e.kind==='payment') continue; paid[e.paidBy]=(paid[e.paidBy]||0)+e.amount; for(const id in e.shares) used[id]=(used[id]||0)+e.shares[id]; }
+  const ids=(g.members||[]).map(m=>m.id).filter(id=>paid[id]||used[id]);
+  const pr=ids.map(id=>`<div class="kv"><span>${esc(mname(g,id))}</span><b>đã trả ${fmt(paid[id]||0)}<br><span class="small">phần tiêu ${fmt(used[id]||0)}</span></b></div>`).join('');
+  return `<div class="sect" style="margin-top:12px">Theo danh mục</div><div class="card" style="margin:0 16px">${cb}</div>
+  <div class="sect">Theo người</div><div class="card" style="margin:0 16px">${pr}</div>
+  <p class="small" style="margin:8px 20px">“Đã trả” là số tiền người đó bỏ ra trả cho nhóm, “phần tiêu” là phần của họ trong các khoản chi.</p>`;
+}
+
+/* ---------- expense detail ---------- */
+function vExpense(r){
+  const g=getGroup(r.gid); if(!g) return missingGroup();
+  const e=(S.exp[g.id]||[]).find(x=>x.id===r.eid);
+  if(!e){ if(!S.expReady[g.id]) return loadingView(''); return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.back}</button><div class="ttl"></div></div><div class="empty"><div class="big">🗑️</div><b>Khoản này đã bị xoá</b></div></div>`; }
+  const isPay=e.kind==='payment'; const c=CAT[e.category]||CAT.other;
+  const shares=Object.entries(e.shares||{});
+  const to=isPay?shares[0]&&shares[0][0]:null;
+  const modeTxt={equal:'Chia đều',exact:'Theo số tiền',weight:'Theo phần'}[(e.split&&e.split.mode)||'equal'];
+  const rows=isPay?'':shares.map(([id,v])=>`<div class="brow">${avatar(mem(g,id)||{name:'?',id})}<div class="nm">${esc(mname(g,id))}${e.split&&e.split.mode==='weight'?`<small>${esc(String((e.split.values||{})[id]||1))} phần</small>`:''}</div><div class="val">${fmt(v)}</div></div>`).join('');
+  const editHref=isPay?`#/g/${g.id}/pay?eid=${e.id}`:`#/g/${g.id}/e/${e.id}/edit`;
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.back}</button><div class="ttl">${isPay?'Thanh toán':'Chi tiết khoản chi'}</div></div>
+  <div class="dhead"><div class="eicon">${isPay?'💸':c.e}</div><div class="t">${isPay?esc(mname(g,e.paidBy))+' → '+esc(mname(g,to)):esc(e.title)}</div><div class="a">${fmt(e.amount)}</div><div class="s">${esc(dateLabel(e.date))}${isPay?'':' · '+esc(c.n)}</div></div>
+  <div class="card" style="margin:0 16px">
+    <div class="kv"><span>${isPay?'Người trả':'Người trả tiền'}</span><b>${esc(mname(g,e.paidBy))}</b></div>
+    ${isPay?`<div class="kv"><span>Người nhận</span><b>${esc(mname(g,to))}</b></div>`:`<div class="kv"><span>Cách chia</span><b>${modeTxt} · ${shares.length} người</b></div>`}
+    ${e.note?`<div class="kv"><span>Ghi chú</span><b>${esc(e.note)}</b></div>`:''}
+  </div>
+  ${isPay?'':`<div class="sect">Phần của từng người</div><div class="card" style="margin:0 16px">${rows}</div>`}
+  <div class="meta">Thêm bởi ${esc((e.createdBy&&e.createdBy.name)||'?')} · ${timeStr(e.createdAt)}${e.updatedBy&&e.updatedAt-e.createdAt>2000?`<br>Sửa lần cuối bởi ${esc(e.updatedBy.name)} · ${timeStr(e.updatedAt)}`:''}</div>
+  <div class="row2"><button class="btn danger" data-act="delExpense" data-gid="${g.id}" data-eid="${e.id}">Xoá</button><button class="btn sec" data-go="${editHref}">Sửa</button></div></div>`;
+}
+
+/* ---------- expense form ---------- */
+function vExpenseForm(r){
+  const g=getGroup(r.gid); if(!g) return missingGroup();
+  if(!S.expReady[g.id]) return loadingView('');
+  const me=meIn(g); const active=(g.members||[]).filter(m=>!m.left);
+  let e=null;
+  if(r.eid){ e=(S.exp[g.id]||[]).find(x=>x.id===r.eid); if(!e) return missingGroup(); }
+  const d = e ? {
+      amount:e.amount,title:e.title||'',cat:e.category||'food',date:e.date||today(),paidBy:e.paidBy,
+      mode:(e.split&&e.split.mode)||'equal', sel:new Set(Object.keys(e.shares||{})),
+      values:Object.assign({},(e.split&&e.split.values)||{}), note:e.note||'' }
+    : { amount:0,title:'',cat:'food',date:today(),paidBy:(me||active[0]||{}).id,mode:'equal',sel:new Set(active.map(m=>m.id)),values:{},note:'' };
+  if(d.mode==='exact' && e){ for(const id in e.shares) d.values[id]=e.shares[id]; }
+  // include members referenced by an old expense even if they left
+  const list=(g.members||[]).filter(m=>!m.left||d.sel.has(m.id)||m.id===d.paidBy);
+  S.draft={gid:g.id,eid:r.eid||null,d,list};
+  S.afterForm=()=>{ updateSplit(); if(!e) setTimeout(()=>{const a=$('#fAmount');a&&a.focus()},80); };
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.x}</button><div class="ttl">${e?'Sửa khoản chi':'Thêm khoản chi'}</div><button class="save" data-act="saveExpense">Lưu</button></div>
+  <div class="wrap">
+    <div class="amountbox"><input id="fAmount" inputmode="numeric" placeholder="0" value="${d.amount?dots(d.amount):''}" autocomplete="off"><span class="cur">đ</span><button class="k000" data-act="k000">000</button></div>
+    <div class="field"><input class="inp" id="fTitle" maxlength="60" placeholder="Nội dung (VD: Lẩu tối thứ 7)" value="${esc(d.title)}"></div>
+    <div class="field"><div class="chips" id="fCats">${CATS.map(c=>`<button class="chip ${d.cat===c.id?'on':''}" data-act="cat" data-v="${c.id}"><span class="e">${c.e}</span>${c.n}</button>`).join('')}</div></div>
+    <div class="field"><label>Ai trả tiền?</label><div class="chips" id="fPaid">${list.map(m=>`<button class="chip ${d.paidBy===m.id?'on':''}" data-act="paidBy" data-v="${m.id}">${esc(m.name)}${me&&me.id===m.id?' (bạn)':''}</button>`).join('')}</div></div>
+    <div class="field"><label>Chia cho ai, chia thế nào?</label>
+      <div class="seg" id="fMode"><button data-act="mode" data-v="equal" class="${d.mode==='equal'?'on':''}">Chia đều</button><button data-act="mode" data-v="exact" class="${d.mode==='exact'?'on':''}">Theo số tiền</button><button data-act="mode" data-v="weight" class="${d.mode==='weight'?'on':''}">Theo phần</button></div>
+      <div class="panel" style="margin-top:10px" id="fSplit"></div>
+      <div class="msg" id="fMsg"></div>
+    </div>
+    <div class="field"><label>Ngày</label><input class="inp" type="date" id="fDate" value="${esc(d.date)}"></div>
+    <div class="field"><label>Ghi chú (không bắt buộc)</label><textarea class="inp" id="fNote" maxlength="200" placeholder="VD: quán Bà Bảy, có hoá đơn">${esc(d.note)}</textarea></div>
+    <div class="field"><button class="btn pri block" data-act="saveExpense">Lưu khoản chi</button></div>
+  </div></div>`;
+}
+function splitRows(){
+  const {d,list,gid}=S.draft; const g=getGroup(gid); const me=g&&meIn(g);
+  const shares=computeShares(d.amount,d.mode,list.map(m=>m.id).filter(id=>d.sel.has(id)),d.values);
+  return list.map(m=>{ const on=d.sel.has(m.id);
+    let ctrl='';
+    if(d.mode==='exact') ctrl=`<input class="sv" inputmode="numeric" data-sv="${m.id}" placeholder="0" value="${on&&d.values[m.id]?dots(d.values[m.id]):''}" ${on?'':'disabled'}>`;
+    else if(d.mode==='weight') ctrl=`<div class="wt"><button data-act="wt" data-id="${m.id}" data-v="-1">−</button><span>${on?(d.values[m.id]!=null?d.values[m.id]:1):0}</span><button data-act="wt" data-id="${m.id}" data-v="1">+</button></div>`;
+    const calc = d.mode==='exact'?'':`<div class="calc">${on&&shares[m.id]!=null?fmt(shares[m.id]):'—'}</div>`;
+    return `<div class="srow ${on?'':'off'}"><button class="chk ${on?'on':''}" data-act="toggleSel" data-id="${m.id}">${on?ICON.check:''}</button>${avatar(m,'av sm')}<div class="nm" data-act="toggleSel" data-id="${m.id}">${esc(m.name)}${me&&me.id===m.id?' (bạn)':''}</div>${ctrl}${calc}</div>`;
+  }).join('');
+}
+function updateSplit(rebuild=true){
+  if(!S.draft) return; const {d}=S.draft;
+  if(d.mode==='weight') d.sel.forEach(id=>{ if(d.values[id]==null) d.values[id]=1; });
+  if(rebuild){ const el=$('#fSplit'); if(el) el.innerHTML=splitRows(); }
+  const msg=$('#fMsg'); if(!msg) return;
+  const ids=[...d.sel];
+  if(!ids.length){ msg.className='msg bad'; msg.textContent='Chọn ít nhất một người để chia.'; return; }
+  if(d.mode==='exact'){
+    const sum=ids.reduce((a,id)=>a+(d.values[id]||0),0); const diff=d.amount-sum;
+    if(!d.amount){ msg.className='msg'; msg.textContent=''; }
+    else if(diff===0){ msg.className='msg ok'; msg.textContent='✓ Khớp tổng '+fmt(d.amount); }
+    else { msg.className='msg bad'; msg.textContent=(diff>0?'Còn thiếu ':'Dư ')+fmt(Math.abs(diff))+' so với tổng'; }
+  } else if(d.mode==='weight'){
+    const W=ids.reduce((a,id)=>a+(Number(d.values[id])||0),0);
+    msg.className='msg '+(W>0?'':'bad'); msg.textContent=W>0?`Tổng ${W} phần · mỗi phần ≈ ${fmt(Math.floor(d.amount/W))}`:'Cần ít nhất 1 phần.';
+  } else {
+    msg.className='msg'; msg.textContent=d.amount?`${ids.length} người · mỗi người ≈ ${fmt(Math.floor(d.amount/ids.length))}`:'';
+  }
+}
+function refreshCalcs(){ // update computed amounts without rebuilding inputs
+  if(!S.draft) return; const {d,list}=S.draft; if(d.mode==='exact') { updateSplit(false); return; }
+  const shares=computeShares(d.amount,d.mode,list.map(m=>m.id).filter(id=>d.sel.has(id)),d.values);
+  $$('#fSplit .srow').forEach((row,i)=>{ const m=list[i]; const c=row.querySelector('.calc'); if(c) c.textContent=d.sel.has(m.id)&&shares[m.id]!=null?fmt(shares[m.id]):'—'; });
+  updateSplit(false);
+}
+function saveExpense(){
+  const {gid,eid,d,list}=S.draft; const g=getGroup(gid); if(!g) return;
+  d.title=$('#fTitle').value.trim(); d.date=$('#fDate').value||today(); d.note=$('#fNote').value.trim();
+  if(!d.amount||d.amount<=0){ toast('Nhập số tiền'); $('#fAmount').focus(); return; }
+  if(!d.paidBy){ toast('Chọn người trả tiền'); return; }
+  const ids=list.map(m=>m.id).filter(id=>d.sel.has(id));
+  if(!ids.length){ toast('Chọn người để chia'); return; }
+  if(d.mode==='exact'){ const sum=ids.reduce((a,id)=>a+(d.values[id]||0),0); if(sum!==d.amount){ toast('Tổng các phần chưa khớp số tiền'); return; } }
+  if(d.mode==='weight'){ const W=ids.reduce((a,id)=>a+(Number(d.values[id])||0),0); if(W<=0){ toast('Cần ít nhất 1 phần'); return; } }
+  const shares=computeShares(d.amount,d.mode,ids,d.values);
+  for(const id in shares) if(!shares[id]&&d.mode!=='equal') delete shares[id];
+  const values={}; if(d.mode!=='equal') ids.forEach(id=>values[id]=Number(d.values[id])||0);
+  const me=meIn(g); const by={uid:S.user.uid,name:(me&&me.name)||S.user.name};
+  const data={kind:'expense',title:d.title||(CAT[d.cat]||CAT.other).n,amount:d.amount,category:d.cat,date:d.date,note:d.note,paidBy:d.paidBy,
+    split:{mode:d.mode,values},shares,updatedBy:by};
+  const isNew=!eid; const id=eid||Backend.newExpenseId(gid);
+  if(isNew) data.createdBy=by;
+  Backend.setExpense(gid,id,data,isNew).catch(e=>toast(errMsg(e)));
+  Backend.updateGroup(gid,{}).catch(()=>{});
+  S.draft=null; toast(isNew?'Đã thêm khoản chi':'Đã lưu thay đổi'); back();
+}
+
+/* ---------- payment form ---------- */
+function vPayForm(r){
+  const g=getGroup(r.gid); if(!g) return missingGroup();
+  if(!S.expReady[g.id]) return loadingView('');
+  const q=r.q||{}; let e=null;
+  if(q.eid){ e=(S.exp[g.id]||[]).find(x=>x.id===q.eid); if(!e) return missingGroup(); }
+  const list=(g.members||[]).filter(m=>!m.left||(e&&(e.paidBy===m.id||m.id in e.shares)));
+  const me=meIn(g);
+  const d = e ? {from:e.paidBy,to:Object.keys(e.shares)[0],amount:e.amount,date:e.date,note:e.note||''}
+             : {from:q.from||(me&&me.id)||'',to:q.to||'',amount:parseMoney(q.amt),date:today(),note:''};
+  S.draft={gid:g.id,eid:e?e.id:null,d,list,pay:true};
+  const chips=(k)=>list.map(m=>`<button class="chip ${d[k]===m.id?'on':''}" data-act="payPick" data-k="${k}" data-v="${m.id}">${esc(m.name)}${me&&me.id===m.id?' (bạn)':''}</button>`).join('');
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.x}</button><div class="ttl">${e?'Sửa thanh toán':'Ghi lại thanh toán'}</div><button class="save" data-act="savePay">Lưu</button></div>
+  <div class="wrap">
+    <p class="small" style="margin:4px 2px 0">Dùng khi một người đã chuyển tiền / đưa tiền mặt để trả nợ cho người khác.</p>
+    <div class="field"><label>Ai đưa tiền?</label><div class="chips" id="pFrom">${chips('from')}</div></div>
+    <div class="field"><label>Đưa cho ai?</label><div class="chips" id="pTo">${chips('to')}</div></div>
+    <div class="field"><label>Số tiền</label><div class="amountbox"><input id="fAmount" inputmode="numeric" placeholder="0" value="${d.amount?dots(d.amount):''}"><span class="cur">đ</span><button class="k000" data-act="k000">000</button></div></div>
+    <div class="field"><label>Ngày</label><input class="inp" type="date" id="fDate" value="${esc(d.date)}"></div>
+    <div class="field"><label>Ghi chú</label><input class="inp" id="fNote" maxlength="100" placeholder="VD: chuyển khoản MoMo" value="${esc(d.note)}"></div>
+    <div class="field"><button class="btn pri block" data-act="savePay">Lưu thanh toán</button></div>
+  </div></div>`;
+}
+function savePay(){
+  const {gid,eid,d}=S.draft; const g=getGroup(gid); if(!g) return;
+  d.date=$('#fDate').value||today(); d.note=$('#fNote').value.trim();
+  if(!d.from||!d.to){ toast('Chọn người đưa và người nhận'); return; }
+  if(d.from===d.to){ toast('Người đưa và người nhận phải khác nhau'); return; }
+  if(!d.amount){ toast('Nhập số tiền'); return; }
+  const me=meIn(g); const by={uid:S.user.uid,name:(me&&me.name)||S.user.name};
+  const data={kind:'payment',title:'Thanh toán',amount:d.amount,category:'pay',date:d.date,note:d.note,paidBy:d.from,shares:{[d.to]:d.amount},split:{mode:'exact',values:{}},updatedBy:by};
+  const isNew=!eid; const id=eid||Backend.newExpenseId(gid); if(isNew) data.createdBy=by;
+  Backend.setExpense(gid,id,data,isNew).catch(e=>toast(errMsg(e)));
+  Backend.updateGroup(gid,{}).catch(()=>{});
+  S.draft=null; toast('Đã ghi thanh toán'); back();
+}
+
+/* ---------- new group ---------- */
+function vNewGroup(){
+  S.draft={newGroup:true,name:'',icon:'🍜',members:[{id:rid(),name:S.user.name,email:S.user.email,uid:S.user.uid}]};
+  const d=S.draft;
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.x}</button><div class="ttl">Tạo nhóm mới</div><button class="save" data-act="createGroup">Tạo</button></div>
+  <div class="wrap">
+    <div class="field"><label>Tên nhóm</label><input class="inp" id="gName" maxlength="40" placeholder="VD: Đà Lạt 3N2Đ, Phòng 302, Nhậu T6" value="${esc(d.name)}"></div>
+    <div class="field"><label>Biểu tượng</label><div class="chips" id="gIcons">${GICONS.map(i=>`<button class="chip ${d.icon===i?'on':''}" data-act="gicon" data-v="${i}" style="font-size:20px;padding:0 10px">${i}</button>`).join('')}</div></div>
+    <div class="field"><label>Thành viên</label><div class="panel" id="gMembers">${newGroupMembers()}</div></div>
+    <p class="small" style="margin:10px 4px 0">Thêm bạn bằng Gmail: khi họ đăng ký Money bằng đúng Gmail đó, nhóm sẽ tự hiện trong app của họ. Người không dùng app thì chỉ cần nhập tên.</p>
+    <div class="field"><button class="btn pri block" data-act="createGroup">Tạo nhóm</button></div>
+  </div></div>`;
+}
+function memberAddBox(prefix){
+  return `<div class="addm"><input class="inp" id="${prefix}Email" type="email" inputmode="email" autocapitalize="off" placeholder="Gmail của bạn ấy (ten@gmail.com)"><input class="inp" id="${prefix}Name" maxlength="30" placeholder="Tên gọi (không bắt buộc nếu có Gmail)"><button class="btn sec block" data-act="${prefix==='n'?'ngAdd':'sAdd'}">${ICON.plus} Thêm thành viên</button></div>`;
+}
+function newGroupMembers(){
+  const d=S.draft;
+  return d.members.map((m,i)=>`<div class="mrow">${avatar(m)}<div class="nm">${esc(m.name)}${i===0?' (bạn)':''}<small>${m.email?esc(m.email):'Không dùng app'}${m.status==='ok'?' <span class="tag ok">có tài khoản</span>':m.status==='wait'?' <span class="tag wait">chưa đăng ký</span>':''}</small></div>${i===0?'':`<button class="ib" data-act="ngRemove" data-i="${i}">${ICON.x}</button>`}</div>`).join('')+memberAddBox('n');
+}
+async function readNewMember(prefix, existing){
+  const email=($('#'+prefix+'Email').value||'').trim().toLowerCase(); let name=($('#'+prefix+'Name').value||'').trim();
+  if(!email&&!name){ toast('Nhập Gmail hoặc tên'); return null; }
+  if(email&&!isEmail(email)){ toast('Gmail không hợp lệ'); return null; }
+  if(email&&existing.some(m=>m.email===email&&!m.left)){ toast('Người này đã có trong nhóm'); return null; }
+  let status=null;
+  if(email){ const btn=$(`[data-act="${prefix==='n'?'ngAdd':'sAdd'}"]`); if(btn){btn.disabled=true;btn.textContent='Đang kiểm tra…';}
+    const u=await Backend.lookupUser(email); status=u?'ok':'wait'; if(!name) name=(u&&u.name)||email.split('@')[0]; }
+  return {id:rid(),name,email:email||null,status};
+}
+
+/* ---------- settings ---------- */
+function vSettings(r){
+  const g=getGroup(r.gid); if(!g) return missingGroup();
+  if(!S.expReady[g.id]) return loadingView('');
+  const me=meIn(g); const st=groupStats(g); const used=usedIds(g);
+  const rows=(g.members||[]).filter(m=>!m.left).map(m=>{
+    const isMe=me&&me.id===m.id; const regTag=m.email?'':'<span class="tag gray">không dùng app</span>';
+    return `<div class="mrow">${avatar(m)}<div class="nm">${esc(m.name)}${isMe?' (bạn)':''}${g.ownerUid&&m.uid===g.ownerUid?' <span class="tag ok">trưởng nhóm</span>':''}<small>${m.email?esc(m.email):''} ${regTag}</small></div>
+    <button class="btn ghost sm" data-act="renameMember" data-id="${m.id}">Sửa</button>${!isMe&&!used.has(m.id)?`<button class="ib" data-act="sRemove" data-id="${m.id}">${ICON.x}</button>`:''}</div>`; }).join('');
+  const isOwner=g.ownerUid===S.user.uid;
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.back}</button><div class="ttl">Cài đặt nhóm</div></div>
+  <div class="wrap">
+    <div class="field"><label>Tên nhóm</label><input class="inp" id="sName" maxlength="40" value="${esc(S.sName!=null?S.sName:g.name)}"></div>
+    <div class="field"><div class="chips">${GICONS.map(i=>`<button class="chip ${g.icon===i?'on':''}" data-act="sIcon" data-v="${i}" style="font-size:20px;padding:0 10px">${i}</button>`).join('')}</div></div>
+    <div class="field"><button class="btn sec block" data-act="sSaveName">Lưu tên nhóm</button></div>
+    <div class="field"><label>Thành viên (${(g.members||[]).filter(m=>!m.left).length})</label><div class="panel">${rows}${memberAddBox('s')}</div></div>
+    <p class="small" style="margin:8px 4px 0">Chỉ xoá được thành viên chưa có khoản chi nào. Mọi thành viên trong nhóm đều xem và sửa được các khoản chi.</p>
+    <div class="field" style="margin-top:26px"><button class="btn ghost block" data-act="leaveGroup">Rời nhóm</button></div>
+    ${isOwner?`<div class="field"><button class="btn danger block" data-act="deleteGroup">Xoá nhóm (cả lịch sử chi tiêu)</button></div>`:''}
+  </div></div>`;
+}
+function rerenderSettings(){ const i=$('#sName'); S.sName=i?i.value:null; render(true); S.sName=null; }
+function usedIds(g){ const s=new Set(); for(const e of (S.exp[g.id]||[])){ s.add(e.paidBy); for(const id in (e.shares||{})) s.add(id); } return s; }
+function emailsOf(members){ return [...new Set(members.filter(m=>m.email&&!m.left).map(m=>m.email))]; }
+
+/* ---------- account ---------- */
+function vAccount(){
+  const u=S.user;
+  return `<div class="screen"><div class="bar"><button class="ib" data-act="back">${ICON.back}</button><div class="ttl">Tài khoản</div></div>
+  <div class="dhead">${avatar({name:u.name,email:u.email},'avatar','width:72px;height:72px;font-size:28px;margin:0 auto 10px')}<div class="t">${esc(u.name)}</div><div class="s">${esc(u.email)}</div></div>
+  <div class="wrap">
+    <div class="field"><label>Tên hiển thị</label><input class="inp" id="accName" maxlength="30" value="${esc(u.name)}"></div>
+    <div class="field"><button class="btn sec block" data-act="saveName">Lưu tên</button></div>
+    <p class="small" style="margin:8px 4px 0">Tên trong từng nhóm do người tạo nhóm đặt; bạn có thể sửa trong Cài đặt nhóm.</p>
+    <div class="field" style="margin-top:24px"><button class="btn ghost block" data-act="logout">Đăng xuất</button></div>
+    <p class="meta">Money ${APP_VERSION} · Dữ liệu đồng bộ qua Firebase</p>
+  </div></div>`;
+}
+
+/* ================== actions ================== */
+const A = {
+  back(){ back(); },
+  home(){ location.replace('#/'); },
+  dlgYes(){ closeDialog(true); }, dlgNo(){ closeDialog(dlgResolve&&$('#dlgIn')?null:false); },
+  dlgOk(){ const v=($('#dlgIn')||{}).value; closeDialog(v==null?null:v.trim()); },
+  retry(){ S.retriedPerm=false; startData(); render(false); },
+  tab(el){ const gid=S.route.gid; S.tab[gid]=el.dataset.v; render(false); },
+
+  /* setup */
+  saveCfg(){
+    const raw=$('#cfgIn').value; const cfg={};
+    ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k=>{ const m=raw.match(new RegExp(k+'["\\\']?\\s*:\\s*["\\\']([^"\\\']+)')); if(m) cfg[k]=m[1]; });
+    if(!cfg.apiKey||!cfg.projectId||!cfg.appId){ $('#cfgErr').textContent='Không đọc được apiKey / projectId / appId.'; return; }
+    try{ localStorage.setItem('money_fb_config',JSON.stringify(cfg)); }catch(e){}
+    location.reload();
+  },
+
+  /* auth */
+  authTab(el){ S.authEmail=($('#aEmail')||{}).value||S.authEmail; S.authTab=el.dataset.v; render(true); },
+  async doAuth(){
+    const err=$('#aErr'); err.textContent='';
+    const email=$('#aEmail').value.trim().toLowerCase(); const pass=$('#aPass').value; S.authEmail=email;
+    if(!isEmail(email)){ err.textContent='Nhập đúng địa chỉ Gmail.'; return; }
+    if(S.authTab==='register'){
+      const name=$('#aName').value.trim(); const p2=$('#aPass2').value;
+      if(!name){ err.textContent='Nhập tên của bạn.'; return; }
+      if(pass.length<6){ err.textContent='Mật khẩu cần ít nhất 6 ký tự.'; return; }
+      if(pass!==p2){ err.textContent='Hai mật khẩu không giống nhau.'; return; }
+      setBusy(true);
+      try{ const u=await Backend.register(name,email,pass); S.user=u; setBusy(false); render(true); }
+      catch(e){ setBusy(false); $('#aErr').textContent=errMsg(e); }
+    } else {
+      if(!pass){ err.textContent='Nhập mật khẩu.'; return; }
+      setBusy(true);
+      try{ await Backend.login(email,pass); setBusy(false); }
+      catch(e){ setBusy(false); $('#aErr').textContent=errMsg(e); }
+    }
+  },
+  async forgot(){
+    const email=($('#aEmail').value||'').trim().toLowerCase();
+    if(!isEmail(email)){ $('#aErr').textContent='Nhập Gmail ở trên trước, rồi bấm “Quên mật khẩu”.'; return; }
+    try{ await Backend.resetPassword(email); toast('Đã gửi email đặt lại mật khẩu tới '+email); }catch(e){ $('#aErr').textContent=errMsg(e); }
+  },
+  async verifyCheck(el){
+    el.disabled=true; el.textContent='Đang kiểm tra…';
+    try{ const u=await Backend.reloadUser(); if(u&&u.verified){ S.user=u; startData(); location.replace('#/'); render(true); toast('Xác minh thành công!'); return; }
+      toast('Chưa xác minh. Hãy bấm đường link trong email trước.'); }
+    catch(e){ toast(errMsg(e)); }
+    el.disabled=false; el.textContent='Tôi đã xác minh';
+  },
+  async resend(){ try{ await Backend.resendVerification(); toast('Đã gửi lại email xác minh'); }catch(e){ toast(errMsg(e)); } },
+  openGmail(){ try{ if(window.AndroidBridge){ if(!AndroidBridge.openGmail()) AndroidBridge.openUrl('https://mail.google.com'); return; } }catch(e){} window.open('https://mail.google.com','_blank'); },
+  async logout(){ if(!(await confirmBox({title:'Đăng xuất?',ok:'Đăng xuất'}))) return; stopData(); await Backend.logout(); location.replace('#/'); },
+  async saveName(){ const n=$('#accName').value.trim(); if(!n) return toast('Nhập tên');
+    try{ S.user=await Backend.updateName(n); Backend.saveProfile(S.user).catch(()=>{}); toast('Đã lưu'); render(true); }catch(e){ toast(errMsg(e)); } },
+
+  /* expense form */
+  k000(){ const i=$('#fAmount'); const v=parseMoney(i.value); if(!v) return; S.draft.d.amount=parseMoney(String(v)+'000'); i.value=dots(S.draft.d.amount); refreshCalcs(); },
+  cat(el){ S.draft.d.cat=el.dataset.v; $$('#fCats .chip').forEach(c=>c.classList.toggle('on',c===el)); },
+  paidBy(el){ S.draft.d.paidBy=el.dataset.v; $$('#fPaid .chip').forEach(c=>c.classList.toggle('on',c===el)); },
+  mode(el){ const d=S.draft.d; const prev=d.mode; d.mode=el.dataset.v; $$('#fMode button').forEach(b=>b.classList.toggle('on',b===el));
+    if(d.mode==='exact'&&prev!=='exact'){ const sh=computeShares(d.amount,prev,S.draft.list.map(m=>m.id).filter(id=>d.sel.has(id)),d.values); d.values={}; for(const id in sh) d.values[id]=sh[id]; }
+    if(d.mode==='weight'&&prev!=='weight'){ d.values={}; }
+    if(d.mode==='equal') d.values={};
+    updateSplit(); },
+  toggleSel(el){ const d=S.draft.d; const id=el.dataset.id; if(d.sel.has(id)) d.sel.delete(id); else d.sel.add(id); updateSplit(); },
+  wt(el){ const d=S.draft.d; const id=el.dataset.id; if(!d.sel.has(id)){ if(+el.dataset.v>0){ d.sel.add(id); d.values[id]=1; } updateSplit(); return; } const v=Math.max(0,Math.min(20,(Number(d.values[id]!=null?d.values[id]:1))+Number(el.dataset.v))); d.values[id]=v; if(v===0) d.sel.delete(id); updateSplit(); },
+  saveExpense(){ saveExpense(); },
+  async delExpense(el){
+    if(!(await confirmBox({title:'Xoá khoản này?',text:'Số dư của cả nhóm sẽ được tính lại. Không thể hoàn tác.',ok:'Xoá',danger:true}))) return;
+    Backend.deleteExpense(el.dataset.gid,el.dataset.eid).catch(e=>toast(errMsg(e))); toast('Đã xoá'); back();
+  },
+  payPick(el){ const k=el.dataset.k; S.draft.d[k]=el.dataset.v; $$('#'+(k==='from'?'pFrom':'pTo')+' .chip').forEach(c=>c.classList.toggle('on',c===el)); },
+  savePay(){ savePay(); },
+
+  /* new group */
+  gicon(el){ S.draft.icon=el.dataset.v; $$('#gIcons .chip').forEach(c=>c.classList.toggle('on',c===el)); },
+  async ngAdd(){ S.draft.name=$('#gName').value; const m=await readNewMember('n',S.draft.members); if(m){ S.draft.members.push(m); }
+    $('#gMembers').innerHTML=newGroupMembers(); if(m) toast('Đã thêm '+m.name); },
+  ngRemove(el){ S.draft.members.splice(+el.dataset.i,1); $('#gMembers').innerHTML=newGroupMembers(); },
+  async createGroup(){
+    const d=S.draft; const name=$('#gName').value.trim(); if(!name){ toast('Đặt tên cho nhóm'); $('#gName').focus(); return; }
+    // auto-add whatever is typed in the add-member box
+    if(($('#nEmail').value||'').trim()||($('#nName').value||'').trim()){ const m=await readNewMember('n',d.members); if(!m) { $('#gMembers').innerHTML=newGroupMembers(); return; } d.members.push(m); }
+    const members=d.members.map(m=>({id:m.id,name:m.name,email:m.email||null,uid:m.uid||null}));
+    const gid=Backend.newGroupId();
+    Backend.createGroup(gid,{name,icon:d.icon,ownerUid:S.user.uid,members,memberEmails:emailsOf(members)}).catch(e=>toast(errMsg(e)));
+    S.draft=null; toast('Đã tạo nhóm'); location.replace('#/g/'+gid);
+  },
+
+  /* settings */
+  sIcon(el){ const g=getGroup(S.route.gid); Backend.updateGroup(g.id,{icon:el.dataset.v}).catch(e=>toast(errMsg(e))); g.icon=el.dataset.v; el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el)); },
+  sSaveName(){ const g=getGroup(S.route.gid); const n=$('#sName').value.trim(); if(!n) return toast('Nhập tên nhóm');
+    Backend.updateGroup(g.id,{name:n}).catch(e=>toast(errMsg(e))); toast('Đã lưu tên nhóm'); },
+  async sAdd(){ const g=getGroup(S.route.gid); const m=await readNewMember('s',g.members||[]); if(!m){ rerenderSettings(); return; }
+    const members=[...(g.members||[]),{id:m.id,name:m.name,email:m.email||null,uid:null}];
+    Backend.updateGroup(g.id,{members,memberEmails:emailsOf(members)}).catch(e=>toast(errMsg(e)));
+    g.members=members; toast(m.status==='wait'?`Đã thêm ${m.name}. Khi họ đăng ký Money bằng ${m.email}, nhóm sẽ hiện ra.`:'Đã thêm '+m.name); rerenderSettings(); },
+  async sRemove(el){ const g=getGroup(S.route.gid); const m=mem(g,el.dataset.id);
+    if(!(await confirmBox({title:'Xoá '+m.name+' khỏi nhóm?',ok:'Xoá',danger:true}))) return;
+    const members=(g.members||[]).filter(x=>x.id!==m.id);
+    Backend.updateGroup(g.id,{members,memberEmails:emailsOf(members)}).catch(e=>toast(errMsg(e))); g.members=members; rerenderSettings(); },
+  async renameMember(el){ const g=getGroup(S.route.gid); const m=mem(g,el.dataset.id);
+    const n=await promptBox({title:'Đổi tên thành viên',value:m.name}); if(!n) return;
+    const members=(g.members||[]).map(x=>x.id===m.id?{...x,name:n}:x);
+    Backend.updateGroup(g.id,{members}).catch(e=>toast(errMsg(e))); g.members=members; rerenderSettings(); },
+  async leaveGroup(){ const g=getGroup(S.route.gid); const me=meIn(g); const v=me?Math.round(groupStats(g).net[me.id]||0):0;
+    if(!(await confirmBox({title:'Rời nhóm “'+g.name+'”?',text:v?`Bạn vẫn còn ${v>0?'được nhận':'phải trả'} ${fmt(Math.abs(v))} trong nhóm này. Lịch sử chi tiêu vẫn giữ lại cho những người còn lại.`:'Lịch sử chi tiêu vẫn giữ lại cho những người còn lại.',ok:'Rời nhóm',danger:true}))) return;
+    const members=(g.members||[]).map(x=>me&&x.id===me.id?{...x,left:true}:x);
+    try{ await Backend.updateGroup(g.id,{members,memberEmails:emailsOf(members)}); location.replace('#/'); toast('Đã rời nhóm'); }catch(e){ toast(errMsg(e)); } },
+  async deleteGroup(){ const g=getGroup(S.route.gid);
+    if(!(await confirmBox({title:'Xoá nhóm “'+g.name+'”?',text:'Toàn bộ khoản chi sẽ bị xoá với tất cả thành viên. Không thể hoàn tác.',ok:'Xoá vĩnh viễn',danger:true}))) return;
+    try{ toast('Đang xoá…'); await Backend.deleteGroup(g.id,(S.exp[g.id]||[]).map(e=>e.id)); location.replace('#/'); toast('Đã xoá nhóm'); }catch(e){ toast(errMsg(e)); } },
+
+  shareSummary(el){ const g=getGroup(el.dataset.gid); if(!g) return; shareText(summaryText(g)); },
+};
+/* install as an app (Chrome "Add to Home screen") */
+const isStandalone=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
+function installCard(){
+  if(!S.installEvt||isStandalone()) return '';
+  return `<div class="card" style="margin:14px 16px 0;padding:12px 14px;display:flex;align-items:center;gap:12px"><img src="icon-192.png" width="44" height="44" style="border-radius:12px" alt=""><div style="flex:1;min-width:0"><b>Cài Money như một app</b><div class="small">Có biểu tượng trên màn hình chính, mở nhanh như app thường.</div></div><button class="btn pri sm" data-act="install">Cài đặt</button></div>`;
+}
+A.install=async()=>{ const e=S.installEvt; if(!e) return; S.installEvt=null; try{ e.prompt(); await e.userChoice; }catch(_){} render(false); };
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); S.installEvt=e; if(LIVE[S.route.name]||!S.user) render(false); });
+window.addEventListener('appinstalled',()=>{ S.installEvt=null; toast('Đã cài Money lên màn hình chính'); });
+if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+function setBusy(b){ S.busy=b; const btn=$('[data-act="doAuth"]'); if(btn){ btn.disabled=b; btn.textContent=b?'Đang xử lý…':(S.authTab==='register'?'Tạo tài khoản':'Đăng nhập'); } }
+function summaryText(g){
+  const st=groupStats(g); const tr=settle(st.net);
+  let t=`💰 Money – Nhóm "${g.name}"\nTổng chi: ${fmt(st.total)} (${st.count} khoản)\n\nSố dư:\n`;
+  Object.keys(st.net).filter(id=>mem(g,id)).sort((a,b)=>st.net[b]-st.net[a]).forEach(id=>{ const v=Math.round(st.net[id]); if(mem(g,id).left&&!v) return; t+=`• ${mname(g,id,false)}: ${v===0?'0đ':fmtSigned(v)}\n`; });
+  t+= tr.length?`\nCần chuyển:\n`+tr.map(x=>`• ${mname(g,x.from,false)} → ${mname(g,x.to,false)}: ${fmt(x.amount)}`).join('\n'):'\n🎉 Mọi người đã hết nợ nhau';
+  return t;
+}
+
+/* ================== events ================== */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){ e.preventDefault(); go(g.dataset.go); return; }
+  const a=e.target.closest('[data-act]'); if(a&&A[a.dataset.act]){ e.preventDefault(); A[a.dataset.act](a,e); return; }
+  if(e.target.id==='dialog') closeDialog(dlgResolve&&$('#dlgIn')?null:false);
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='fAmount'&&S.draft){ const v=parseMoney(t.value); S.draft.d.amount=v; t.value=v?dots(v):''; refreshCalcs(); return; }
+  if(t.dataset&&t.dataset.sv&&S.draft){ const v=parseMoney(t.value); S.draft.d.values[t.dataset.sv]=v; t.value=v?dots(v):''; updateSplit(false); return; }
+  if(t.id==='aEmail') S.authEmail=t.value;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='aPass2') A.doAuth();
+  if(e.key==='Enter'&&e.target.id==='aPass'&&S.authTab==='login') A.doAuth();
+  if(e.key==='Enter'&&e.target.id==='dlgIn') A.dlgOk();
+});
+function netBanner(){ $('#offline').classList.toggle('show',navigator.onLine===false); }
+window.addEventListener('online',netBanner); window.addEventListener('offline',netBanner);
+document.addEventListener('visibilitychange',()=>{
+  // came back from Gmail? check verification silently
+  if(!document.hidden&&S.user&&!S.user.verified){ Backend.reloadUser().then(u=>{ if(u&&u.verified){ S.user=u; startData(); render(true); toast('Xác minh thành công!'); } }).catch(()=>{}); }
+});
+
+/* ================== boot ================== */
+(function boot(){
+  netBanner();
+  let cfg=window.MONEY_FIREBASE_CONFIG||null;
+  if(!cfg){ try{ cfg=JSON.parse(localStorage.getItem('money_fb_config')||'null'); }catch(e){} }
+  if(!window.Backend){ $('#app').innerHTML='<div class="empty"><div class="big">⚠️</div><b>Thiếu thư viện</b></div>'; return; }
+  if(!cfg&&Backend.kind==='firebase'){ S.configured=false; render(true); return; }
+  S.configured=true;
+  try{ Backend.init(cfg); }catch(e){ $('#app').innerHTML=`<div class="empty"><div class="big">⚠️</div><b>Không khởi động được</b>${esc(e.message)}</div>`; return; }
+  S.route=parseRoute(); render(true);
+  let first=true;
+  Backend.onAuth(u=>{
+    S.authReady=true; S.user=u; S.retriedPerm=false;
+    if(u&&u.verified) startData(); else stopData();
+    if(u&&!u.verified&&first){ Backend.reloadUser().then(x=>{ if(x&&x.verified){ S.user=x; startData(); render(true);} }).catch(()=>{}); }
+    first=false;
+    if(!u) S.draft=null;
+    render(true);
+  });
+})();
+</script>
+</body>
+</html>
